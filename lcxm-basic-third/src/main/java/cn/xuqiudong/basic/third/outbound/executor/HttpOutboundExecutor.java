@@ -20,6 +20,7 @@ import cn.xuqiudong.basic.third.outbound.model.ThirdHttpMethod;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import org.apache.commons.lang3.StringUtils;
 
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
@@ -94,7 +95,7 @@ public class HttpOutboundExecutor implements OutboundExecutor {
                 httpStatus = response.getStatus();
                 responseBody = response.body();
             }
-            checkHttpStatus(httpStatus);
+            checkHttpStatus(httpStatus, requestBody);
             T result = parse(responseBody, request);
             String logResponseBody = request.getResponseParser() == null
                     ? responseBody : safeResolveLogResponseBody(result);
@@ -123,7 +124,7 @@ public class HttpOutboundExecutor implements OutboundExecutor {
                 httpStatus = response.getStatus();
                 bodyBytes = response.bodyBytes();
             }
-            checkHttpStatus(httpStatus);
+            checkHttpStatus(httpStatus, requestBody);
             log(request, httpStatus, DateUtil.current() - start, requestBody, null, null);
             return bodyBytes;
         } catch (Exception e) {
@@ -382,9 +383,13 @@ public class HttpOutboundExecutor implements OutboundExecutor {
         return objectMapper.readValue(responseBody, responseType);
     }
 
-    private void checkHttpStatus(Integer httpStatus) {
+    private void checkHttpStatus(Integer httpStatus, String requestBody) {
         if (httpStatus != null && httpStatus >= 400) {
-            throw new ThirdException("third http status failed: " + httpStatus);
+            String msg = "third http status failed: " + httpStatus;
+            if (StringUtils.isNotBlank(requestBody)) {
+                msg += ", request body: " + requestBody;
+            }
+            throw new ThirdException(msg);
         }
     }
 
