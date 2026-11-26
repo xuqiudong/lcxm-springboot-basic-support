@@ -21,19 +21,29 @@ public final class ThirdResponse<T> implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    /** 默认成功状态码。 */
+    /**
+     * 默认成功状态码。
+     */
     public static final int SUCCESS_CODE = 0;
 
-    /** 默认失败状态码。 */
+    /**
+     * 默认失败状态码。
+     */
     public static final int ERROR_CODE = 999;
 
-    /** 响应状态码，{@value #SUCCESS_CODE} 表示成功。 */
+    /**
+     * 响应状态码，{@value #SUCCESS_CODE} 表示成功。
+     */
     private int code;
 
-    /** 响应提示信息。 */
+    /**
+     * 响应提示信息。
+     */
     private String msg;
 
-    /** 响应数据。 */
+    /**
+     * 响应数据。
+     */
     private T data;
 
     /**
@@ -52,7 +62,7 @@ public final class ThirdResponse<T> implements Serializable {
      * 创建成功响应。
      *
      * @param data 响应数据
-     * @param <T> 响应数据类型
+     * @param <T>  响应数据类型
      * @return 成功响应
      */
     public static <T> ThirdResponse<T> success(T data) {
@@ -73,7 +83,7 @@ public final class ThirdResponse<T> implements Serializable {
      * 使用默认失败状态码创建失败响应。
      *
      * @param message 失败信息
-     * @param <T> 响应数据类型
+     * @param <T>     响应数据类型
      * @return 失败响应
      */
     public static <T> ThirdResponse<T> error(String message) {
@@ -83,9 +93,9 @@ public final class ThirdResponse<T> implements Serializable {
     /**
      * 使用指定状态码创建失败响应。
      *
-     * @param code 失败状态码
+     * @param code    失败状态码
      * @param message 失败信息
-     * @param <T> 响应数据类型
+     * @param <T>     响应数据类型
      * @return 失败响应
      */
     public static <T> ThirdResponse<T> error(int code, String message) {
