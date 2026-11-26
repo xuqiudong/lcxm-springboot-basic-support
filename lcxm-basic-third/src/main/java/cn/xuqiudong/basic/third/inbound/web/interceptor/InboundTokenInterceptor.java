@@ -1,9 +1,9 @@
 package cn.xuqiudong.basic.third.inbound.web.interceptor;
 
 import cn.hutool.core.util.StrUtil;
-import cn.hutool.json.JSONUtil;
-import cn.xuqiudong.basic.core.model.BaseResponse;
 import cn.xuqiudong.basic.third.common.exception.ThirdException;
+import cn.xuqiudong.basic.third.common.model.ThirdResponse;
+import cn.xuqiudong.basic.third.common.util.ThirdJsonUtil;
 import cn.xuqiudong.basic.third.inbound.constant.InboundTokenConstants;
 import cn.xuqiudong.basic.third.inbound.context.InboundTokenContextHolder;
 import cn.xuqiudong.basic.third.inbound.model.TokenValue;
@@ -68,7 +68,7 @@ public class InboundTokenInterceptor implements AsyncHandlerInterceptor {
             InboundTokenContextHolder.bind(tokenValue);
             return true;
         } catch (ThirdException e) {
-            writeJson(response, BaseResponse.error(e.getMessage()));
+            writeJson(response, ThirdResponse.error(e.getMessage()));
             return false;
         }
     }
@@ -106,9 +106,9 @@ public class InboundTokenInterceptor implements AsyncHandlerInterceptor {
     /**
      * 写出 token 校验失败响应。
      */
-    private void writeJson(HttpServletResponse response, BaseResponse<?> result) throws IOException {
+    private void writeJson(HttpServletResponse response, ThirdResponse<?> result) throws IOException {
         response.setCharacterEncoding(StandardCharsets.UTF_8.name());
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-        response.getWriter().write(JSONUtil.toJsonStr(result));
+        response.getWriter().write(ThirdJsonUtil.toJson(result));
     }
 }

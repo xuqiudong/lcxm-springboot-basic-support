@@ -20,7 +20,6 @@ import cn.xuqiudong.basic.third.outbound.model.ThirdHttpMethod;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import org.apache.commons.lang3.StringUtils;
 
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
@@ -386,7 +385,7 @@ public class HttpOutboundExecutor implements OutboundExecutor {
     private void checkHttpStatus(Integer httpStatus, String requestBody) {
         if (httpStatus != null && httpStatus >= 400) {
             String msg = "third http status failed: " + httpStatus;
-            if (StringUtils.isNotBlank(requestBody)) {
+            if (requestBody != null && !requestBody.isBlank()) {
                 msg += ", request body: " + requestBody;
             }
             throw new ThirdException(msg);

@@ -218,7 +218,7 @@ src/test/java/cn/xuqiudong/basic/third/demo
 
 ## 依赖策略
 
-- 依赖 `lcxm-basic-core`，不依赖 `lcxm-basic-framework`。
+- 不依赖 `lcxm-basic-core` 和 `lcxm-basic-framework`；业务模块按需引入自己的基础模块和响应模型。
 - RSA、HTTP、Date、UUID 优先使用 Hutool。
 - `spring-webmvc`、`spring-data-redis` 为 optional。
 - 当前主线面向 Spring Boot 3 / Spring 6 / JDK 21，使用 `jakarta.servlet`。

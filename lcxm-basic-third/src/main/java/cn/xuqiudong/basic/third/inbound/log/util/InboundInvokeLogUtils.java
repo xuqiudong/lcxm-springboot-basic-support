@@ -1,6 +1,6 @@
 package cn.xuqiudong.basic.third.inbound.log.util;
 
-import cn.xuqiudong.basic.core.util.JsonUtil;
+import cn.xuqiudong.basic.third.common.util.ThirdJsonUtil;
 import cn.xuqiudong.basic.third.inbound.log.annotation.InboundLogIgnore;
 import jakarta.servlet.ServletRequest;
 import jakarta.servlet.ServletResponse;
@@ -127,7 +127,7 @@ public final class InboundInvokeLogUtils {
 
     private static String toJson(Object value) {
         try {
-            String json = JsonUtil.toJson(value);
+            String json = ThirdJsonUtil.toJson(value);
             return json == null ? String.valueOf(value) : json;
         } catch (RuntimeException e) {
             return "[serialize failed:" + e.getMessage() + "]";

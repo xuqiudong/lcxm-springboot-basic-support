@@ -1,7 +1,7 @@
 package cn.xuqiudong.basic.third.inbound.web.controller;
 
-import cn.xuqiudong.basic.core.model.BaseResponse;
 import cn.xuqiudong.basic.third.common.exception.ThirdException;
+import cn.xuqiudong.basic.third.common.model.ThirdResponse;
 import cn.xuqiudong.basic.third.inbound.model.TokenApplyRequest;
 import cn.xuqiudong.basic.third.inbound.model.TokenValue;
 import cn.xuqiudong.basic.third.inbound.service.InboundTokenService;
@@ -41,11 +41,11 @@ public class InboundTokenController {
      * 校验 appId/timestamp/nonce/username/sign 后签发 token。
      */
     @PostMapping("/obtain-token")
-    public BaseResponse<String> obtainToken(@RequestBody TokenApplyRequest request) {
+    public ThirdResponse<String> obtainToken(@RequestBody TokenApplyRequest request) {
         try {
-            return BaseResponse.success(tokenService.issueToken(request));
+            return ThirdResponse.success(tokenService.issueToken(request));
         } catch (ThirdException e) {
-            return BaseResponse.error(e.getMessage());
+            return ThirdResponse.error(e.getMessage());
         }
     }
 
@@ -53,11 +53,11 @@ public class InboundTokenController {
      * 注销 token。
      */
     @PostMapping("/revoke-token")
-    public BaseResponse<TokenValue> revokeToken(@RequestParam("token") String token) {
+    public ThirdResponse<TokenValue> revokeToken(@RequestParam("token") String token) {
         try {
-            return BaseResponse.success(tokenService.revokeToken(token));
+            return ThirdResponse.success(tokenService.revokeToken(token));
         } catch (ThirdException e) {
-            return BaseResponse.error(e.getMessage());
+            return ThirdResponse.error(e.getMessage());
         }
     }
 
@@ -65,8 +65,8 @@ public class InboundTokenController {
      * token 接口对第三方开放，默认兜底返回业务错误，避免把异常转换成 HTTP 500。
      */
     @ExceptionHandler(Exception.class)
-    public BaseResponse<?> handleException(Exception e) {
+    public ThirdResponse<?> handleException(Exception e) {
         LOGGER.warn("third inbound token api failed", e);
-        return BaseResponse.error("third inbound token api failed");
+        return ThirdResponse.error("third inbound token api failed");
     }
 }
