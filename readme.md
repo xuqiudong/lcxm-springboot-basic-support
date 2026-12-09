@@ -30,7 +30,7 @@
 | `lcxm-basic-core` | 基础核心模块，提供通用模型、异常、工具、JSON、校验等能力。 |
 | `lcxm-basic-framework` | Spring / Spring Boot / Web 通用能力，包含 AOP、全局异常、Web 支撑、缓存等。 |
 | `lcxm-basic-mybatis-plus` | MyBatis-Plus 增强，包含实体基类、通用 Mapper/Service、字段级数据权限等。 |
-| `lcxm-basic-excel` | Excel 读取、写入工具，基于 FastExcel / POI。 |
+| `lcxm-basic-excel` | Excel 导入导出工具，基于 Apache POI。 |
 | `lcxm-basic-third` | 第三方对接基础模块，覆盖第三方请求我方和我方请求第三方。 |
 | `lcxm-basic-secure-id` | Secure ID 基础组件，隐藏接口中的真实 ID 并在请求侧解密。 |
 | `lcxm-basic-srpc` | 自定义 Simple RPC 基础能力，包含注解、代理、序列化和协议通信。 |
@@ -117,6 +117,8 @@ mvn -pl lcxm-basic-third -am clean install
 | 查看部署说明 | [docs/deploy.md](docs/deploy.md) |
 | 查看基础规范 | [docs/specification.md](docs/specification.md) |
 | 查看代码质量检测与静态分析说明 | [docs/code-quality.md](docs/code-quality.md) |
+| 查看 Excel 导入导出方案 | [lcxm-basic-excel/docs/import-export-plan.md](lcxm-basic-excel/docs/import-export-plan.md) |
+| 查看 Excel 导入导出开发清单 | [lcxm-basic-excel/docs/implementation-plan.md](lcxm-basic-excel/docs/implementation-plan.md) |
 | 使用 Spring/Web 基础框架模块 | [lcxm-basic-framework/readme.md](lcxm-basic-framework/readme.md) |
 | 使用第三方对接模块 | [lcxm-basic-third/readme.md](lcxm-basic-third/readme.md) |
 | 使用 MyBatis-Plus 扩展 | [lcxm-basic-mybatis-plus/readme.md](lcxm-basic-mybatis-plus/readme.md) |

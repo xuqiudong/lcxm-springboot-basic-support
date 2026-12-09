@@ -29,3 +29,4 @@ target/
 .settings
 logback/
 
+/docs/reference/framework-2025/

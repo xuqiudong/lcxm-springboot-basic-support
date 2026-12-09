@@ -78,7 +78,15 @@ cn.xuqiudong.basic.framework
 
 专项能力应放入对应模块或 starter。
 
-## 文档
+## 文件下载与预览
+
+- 使用 `cn.xuqiudong.basic.framework.util.web.ResponseUtil` 构造 `ResponseEntity<Resource>`。
+- `download` 支持 `File`、`Path`、`InputStream` 和 `Resource`；`preview` 支持 `File` 和 `Resource`。
+- Spring MVC 负责读取资源并关闭输入流；返回前不能关闭输入流或删除源文件。
+- 工具不负责鉴权、文件内容校验或临时文件清理；预览入口只用于可信内容。
+- 需要在响应开始前发现 Excel 生成错误时，先生成文件，再构造下载响应。
+
+## 文档索引
 
 | 文档 | 说明 |
 | --- | --- |
