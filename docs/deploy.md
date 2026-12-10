@@ -23,4 +23,8 @@ parent POM 和所有正式子模块由同一次 reactor 构建组成一个 Centr
 mvn clean deploy -Pdeploy
 ```
 
-`lcxm-trial` 和 `lcxm-spring-boot-starters` 聚合模块配置了跳过部署，不会上传到 Maven Central。
+发布前已完成校验，`deploy` profile 不重复执行单元测试、Checkstyle 和 SpotBugs。
+
+`lcxm-trial` 是本地试验应用，`lcxm-spring-boot-starters` 是纯聚合模块，均不发布。
+根 POM 通过 Central Publishing Maven Plugin 的 `excludeArtifacts` 显式排除它们；
+子模块中的 `maven.deploy.skip` 不能阻止该插件收集 reactor 制品。

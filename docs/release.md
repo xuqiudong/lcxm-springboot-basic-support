@@ -152,9 +152,11 @@ mvn clean deploy -Pdeploy
 注意：
 
 - 不再先单独部署 parent POM，避免将同一版本拆成多个 Central deployment。
-- `lcxm-trial` 是本地试验应用，配置了跳过部署。
-- `lcxm-spring-boot-starters` 是聚合模块，本身配置了跳过部署，业务使用具体 starter。
-- 如遇 SpotBugs 阻塞但本次确认不需要执行，可临时加 `-Dskip.spotbugs=true`，但应在发版记录中说明。
+- `lcxm-trial` 是本地试验应用，不发布。
+- `lcxm-spring-boot-starters` 是纯聚合模块，不发布；业务使用具体 starter。
+- Central Publishing Maven Plugin 不遵循子模块的 `maven.deploy.skip`，非公开模块必须在根 POM
+  的 `excludeArtifacts` 中显式排除。
+- 发布前已完成完整校验，`deploy` profile 不重复执行单元测试、Checkstyle 和 SpotBugs。
 
 ## Release Notes
 

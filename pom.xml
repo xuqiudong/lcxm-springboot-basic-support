@@ -638,6 +638,8 @@
         <profile>
             <id>deploy</id>
             <properties>
+                <!-- 发布前已完成完整校验，deploy 阶段不重复执行代码规范检查。 -->
+                <skip.checkstyle>true</skip.checkstyle>
                 <skip.spotbugs>true</skip.spotbugs>
                 <!-- 发布前已完成完整校验，deploy 阶段不重复执行单元测试。 -->
                 <skip.test>true</skip.test>
@@ -659,6 +661,11 @@
                         <configuration>
                             <!--注意和settings.xml中的serverId一致-->
                             <publishingServerId>central</publishingServerId>
+                            <!-- Central 插件独立收集 reactor 制品，需显式排除非公开模块。 -->
+                            <excludeArtifacts>
+                                <excludeArtifact>lcxm-trial</excludeArtifact>
+                                <excludeArtifact>lcxm-spring-boot-starters</excludeArtifact>
+                            </excludeArtifacts>
                             <autoPublish>true</autoPublish>
                         </configuration>
                     </plugin>
