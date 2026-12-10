@@ -29,6 +29,13 @@
           <scope>test</scope>
       </dependency>
 
+      <!-- MapStruct 仅用于本模块的对象转换试验。 -->
+      <dependency>
+          <groupId>org.mapstruct</groupId>
+          <artifactId>mapstruct</artifactId>
+          <scope>test</scope>
+      </dependency>
+
   </dependencies>
 
 </project>

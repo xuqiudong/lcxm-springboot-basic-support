@@ -59,7 +59,7 @@ Spring Boot、JDK、Jakarta EE 等兼容信息通过 README、兼容性矩阵和
 发布时将 `Unreleased` 改为具体版本，并记录发布状态：
 
 ```md
-## [4.0.0] - 2026-09-04
+## [4.0.0] - 2026-09-05
 
 > 状态：已发布至 Maven Central
 > Maven Central：<https://central.sonatype.com/artifact/cn.xuqiudong.basic/lcxm-basic-core/4.0.0>

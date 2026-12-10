@@ -21,7 +21,7 @@ Spring Boot 和 JDK 兼容信息单独记录，不编码在 Maven artifact versi
 - 配置checkstyle插件, 以阿里巴巴代码规范为准绳配置其checkstyleRules; 另配置项目级别的.editorconfig, 保持idea格式化和规则兼容.
     - 修复checkstyle 扫描出的问题代码
 
-## [4.0.0] - 2026-09-04
+## [4.0.0] - 2026-09-05
 
 ### Added
 

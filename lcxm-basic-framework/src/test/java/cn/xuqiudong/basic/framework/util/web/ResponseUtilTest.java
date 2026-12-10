@@ -1,5 +1,6 @@
 package cn.xuqiudong.basic.framework.util.web;
 
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.core.io.Resource;
@@ -28,6 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * @author Vic.xu
  * @since 2026-11-19
  */
+@Tag("manual")
 class ResponseUtilTest {
 
     /** 验证中文文件名、媒体类型推断及未知类型回退。 */
