@@ -7,7 +7,9 @@ Spring Boot 和 JDK 兼容信息单独记录，不编码在 Maven artifact versi
 
 ## [4.0.1] - 2026-12-10
 
-> 状态：待发布
+> 状态：已发布至 Maven Central
+>
+> Maven Central：<https://central.sonatype.com/artifact/cn.xuqiudong.basic/lcxm-basic-core/4.0.1>
 
 ### Added
 

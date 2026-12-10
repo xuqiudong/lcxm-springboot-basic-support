@@ -1,202 +1,83 @@
 # 发版流程
 
-## 目标
+本文是 Maven Central 正式发版的唯一流程。每次发布按顺序执行，并将 `<version>` 替换为目标版本。
 
-发版流程需要保证三件事：
+## 1. 确定版本并更新记录
 
-- 代码、版本号、CHANGELOG 一致。
-- Maven Central 发布顺序正确。
-- Git tag 和 Release Notes 可追溯。
+- 按 Semantic Versioning 2.0.0 确定版本：不兼容变更升级 `MAJOR`，兼容新增升级 `MINOR`，兼容修复升级 `PATCH`。
+- 将根 `CHANGELOG.md` 的 `Unreleased` 整理为目标版本，发布完成前标记为“待发布”。
+- 更新受影响模块的 README、文档及兼容性说明。
+- 对照 [release-manifest.md](release-manifest.md) 检查公开模块和排除模块是否仍正确。
 
-## 版本号
+统一修改所有 Maven 模块版本：
 
-从 `4.0.0` 开始，项目版本遵循 Semantic Versioning 2.0.0：
-
-```text
-MAJOR.MINOR.PATCH
-```
-
-- `MAJOR`：不兼容的 API、行为或运行环境变化。
-- `MINOR`：向后兼容的新功能。
-- `PATCH`：向后兼容的问题修复。
-
-`4.0.0` 是历史版本格式和标准 SemVer 版本的分界点；已有中央仓库版本不修改、不覆盖。
-
-Spring Boot、JDK、Jakarta EE 等兼容信息通过 README、兼容性矩阵和发布说明维护，
-不再编码到 Maven artifact version 中。例如：
-
-| 项目 | 值 |
-| --- | --- |
-| 项目版本 | `4.0.1` |
-| Spring Boot | `3.5.x` |
-| JDK | `21` |
-
-后续版本示例为 `4.0.1`、`4.1.0` 和 `5.0.0`。
-
-## CHANGELOG
-
-根 `CHANGELOG.md` 是 Release Notes 的来源。
-
-平时只维护 `Unreleased`：
-
-```md
-## Unreleased
-
-### Added
-- lcxm-basic-third: 新增第三方入站/出站对接基础模块。
-
-### Changed
-- lcxm-basic-framework: 调整 xxx。
-
-### Fixed
-- lcxm-basic-core: 修复 xxx。
-
-### Removed
-- lcxm-xxx: 移除 xxx。
-```
-
-发布时将 `Unreleased` 改为具体版本，并记录发布状态：
-
-```md
-## [4.0.0] - 2026-09-05
-
-> 状态：已发布至 Maven Central
-> Maven Central：<https://central.sonatype.com/artifact/cn.xuqiudong.basic/lcxm-basic-core/4.0.0>
-```
-
-在尚未完成中央仓库发布前，使用 `状态：待发布`；只有确认所有目标 artifact
-已成功同步后，才改为 `状态：已发布至 Maven Central` 并补上查询链接。
-
-记录原则：
-
-- 只记录对使用者有影响的变化。
-- 每条变更建议带模块名前缀。
-- 不记录纯格式化、注释调整、无行为影响的内部重构。
-
-## 发布前检查
-
-发布前至少检查：
-
-- 根 `pom.xml` 版本正确。
-- 子模块版本继承正常。
-- 根 `CHANGELOG.md` 已更新。
-- 根 `readme.md` 当前版本、模块列表、文档链接正确。
-- 受影响模块的 `readme.md` 和 `docs/` 已同步。
-- 不应发布的试验模块已确认处理。
-
-建议执行：
-
-```bash
-mvn clean install
-```
-
-或按模块执行：
-
-```bash
-mvn -pl lcxm-basic-third -am clean install
-```
-
-## 修改版本号
-
-统一修改父工程和子模块版本：
-
-```bash
-mvn versions:set -DnewVersion="4.0.1" -DprocessAllModules=true -DgenerateBackupPoms=false
-```
-
-确认版本：
-
-```bash
+```shell
+mvn versions:set -DnewVersion="<version>" -DprocessAllModules=true -DgenerateBackupPoms=false
 mvn help:evaluate -Dexpression=project.version -q -DforceStdout
 ```
 
-## Git 提交
+## 2. 发布前校验
 
-建议发版提交只包含与本次发版相关的代码和文档。
+有代码改动时执行适用的构建和测试，例如：
 
-```bash
-git status
-git add .
-git commit -m "release: 4.0.1"
+```shell
+mvn clean verify
 ```
 
-## Git Tag
+只有版本、发布配置或文档改动时，可按改动范围进行 POM 校验，不重复执行代码测试和静态检查：
 
-正式发布 tag 推荐直接使用版本号：
-
-```bash
-git tag -a v4.0.1 -m "Release 4.0.1"
-git push origin v4.0.1
+```shell
+mvn -N validate -Pdeploy
 ```
 
-如果是架构拆分、迁移前后保留基线，可以使用语义 tag：
+确认以下事项后提交发布准备改动：
 
-```bash
-git tag -a lcxm-basic-pre-split-3.5.0-jdk17-1.0.0 -m "拆分前基线"
-git tag -a lcxm-basic-post-split-3.5.0-jdk17-1.1.0 -m "拆分后版本"
-```
+- 工作区仅包含本次发布内容。
+- 根 POM、所有子模块和 CHANGELOG 版本一致。
+- sources、Javadoc、GPG、Central 凭据配置可用。
+- `lcxm-trial` 和 `lcxm-spring-boot-starters` 仍在 Central 插件的 `excludeArtifacts` 中。
 
-语义 tag 用于内部迁移定位，不替代正式版本 tag。
+## 3. 发布 Maven Central
 
-## Maven Central 发布
+parent POM 和所有正式模块必须由同一次 reactor 构建组成一个 deployment，不单独发布 parent：
 
-发布使用 `deploy` profile。
-
-Central Publishing Maven Plugin 会将同一次 reactor 构建产生的 parent POM 和正式子模块组成一个
-deployment，统一校验并发布：
-
-```bash
+```shell
 mvn clean deploy -Pdeploy
 ```
 
-注意：
+`deploy` profile 不重复执行单元测试、Checkstyle 和 SpotBugs，但仍会编译代码并生成 Central 要求的 sources、Javadoc 和签名制品。
 
-- 不再先单独部署 parent POM，避免将同一版本拆成多个 Central deployment。
-- `lcxm-trial` 是本地试验应用，不发布。
-- `lcxm-spring-boot-starters` 是纯聚合模块，不发布；业务使用具体 starter。
-- Central Publishing Maven Plugin 不遵循子模块的 `maven.deploy.skip`，非公开模块必须在根 POM
-  的 `excludeArtifacts` 中显式排除。
-- 发布前已完成完整校验，`deploy` profile 不重复执行单元测试、Checkstyle 和 SpotBugs。
+Central Publishing Maven Plugin 不遵循子模块的 `maven.deploy.skip`。非公开模块必须在根 POM 的
+`excludeArtifacts` 中显式排除；日志应对这些模块显示 `No files to stage for artifact`。
 
-## Release Notes
+记录命令输出的 deployment ID，并在 Central Portal 确认状态为 `Published`。校验失败的 deployment
+应丢弃，修复后重新执行发布；不要重复上传已正式发布的版本。
 
-GitHub / Gitee Release 内容从 `CHANGELOG.md` 当前版本复制。
+## 4. 发布后收尾
 
-Release Notes 应包含：
+确认公共仓库中的 POM 返回成功，例如：
 
-- 版本号。
-- 发布时间。
-- Added / Changed / Fixed / Removed。
-- 兼容性说明。
-- 迁移注意事项。
-
-不建议 Release Notes 另写一套内容，避免和 CHANGELOG 不一致。
-
-## 发布后检查
-
-发布后检查：
-
-- Maven Central 是否能搜索到新版本。
-- 关键模块依赖是否能正常解析。
-- Git tag 是否已推送。
-- Release Notes 是否已发布。
-- 根 README 中的版本是否仍正确。
-
-可用一个临时项目验证依赖解析：
-
-```xml
-<dependency>
-    <groupId>cn.xuqiudong.basic</groupId>
-    <artifactId>lcxm-basic-core</artifactId>
-    <version>4.0.0</version>
-</dependency>
+```text
+https://repo1.maven.org/maven2/cn/xuqiudong/basic/lcxm-basic-core/<version>/lcxm-basic-core-<version>.pom
 ```
 
-## 文档维护
+完成以下事项：
 
-发版流程变化时，需要同步更新：
+1. 在 `CHANGELOG.md` 中将状态改为“已发布至 Maven Central”并添加查询链接。
+2. 在 [release-manifest.md](release-manifest.md) 记录版本、deployment ID、实际 artifact 和排除项。
+3. 提交发布结果。
+4. 在该提交上创建并推送 annotated tag：
 
-- 本文档。
-- 根 `readme.md` 的 Release 部分。
-- `docs/documentation-guideline.md` 中的发版文档约定。
-- 如命令变化明显，合并或更新 `docs/deploy.md`。
+```shell
+git tag -a v<version> -m "Release <version>"
+git push origin v<version>
+```
+
+5. 使用 CHANGELOG 当前版本内容生成 GitHub/Gitee Release Notes。
+6. 确认工作区干净，并抽查关键模块可以从 Maven Central 解析。
+
+## 固定发布边界
+
+- `lcxm-trial`：本地试验应用，不发布。
+- `lcxm-spring-boot-starters`：仅用于 reactor 聚合，不发布；三个实际 starter 正常发布。
+- 实际发布清单以 [release-manifest.md](release-manifest.md) 为准。

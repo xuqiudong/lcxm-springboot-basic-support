@@ -9,6 +9,7 @@
 | [architecture.md](architecture.md) | 整体架构、模块边界、依赖方向。 |
 | [dependency.md](dependency.md) | JDK、Spring Boot、第三方依赖版本策略。 |
 | [release.md](release.md) | 发版流程、tag、Maven Central、Release Notes。 |
+| [release-manifest.md](release-manifest.md) | 各版本实际发布到 Maven Central 的模块清单。 |
 | [documentation-guideline.md](documentation-guideline.md) | 文档编写规范。 |
 | [deploy.md](deploy.md) | Maven deploy 命令记录；正式发版流程以 `release.md` 为准。 |
 | [specification.md](specification.md) | 项目基础规范。 |

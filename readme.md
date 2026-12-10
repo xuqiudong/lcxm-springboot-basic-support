@@ -111,6 +111,7 @@ mvn -pl lcxm-basic-third -am clean install
 | 了解项目整体架构和模块边界 | [docs/architecture.md](docs/architecture.md) |
 | 查看依赖与版本策略 | [docs/dependency.md](docs/dependency.md) |
 | 查看发版流程 | [docs/release.md](docs/release.md) |
+| 查看中央仓库发布清单 | [docs/release-manifest.md](docs/release-manifest.md) |
 | 查看文档编写规范 | [docs/documentation-guideline.md](docs/documentation-guideline.md) |
 | 查看项目级文档目录 | [docs/README.md](docs/README.md) |
 | 查看版本变化 | [CHANGELOG.md](CHANGELOG.md) |
@@ -130,7 +131,7 @@ mvn -pl lcxm-basic-third -am clean install
 
 ## Version And Release
 
-当前准备发布版本：`4.0.1`（待发布）
+当前版本：`4.0.1`（已发布至 Maven Central）
 
 从 `4.0.0` 开始，版本号遵循 Semantic Versioning 2.0.0：
 
