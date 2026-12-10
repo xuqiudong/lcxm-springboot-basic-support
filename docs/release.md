@@ -20,15 +20,14 @@ MAJOR.MINOR.PATCH
 - `MINOR`：向后兼容的新功能。
 - `PATCH`：向后兼容的问题修复。
 
-下一次正式发布使用 `4.0.0`。它同时是历史版本格式和标准 SemVer
-版本的分界点；已有中央仓库版本不修改、不覆盖。
+`4.0.0` 是历史版本格式和标准 SemVer 版本的分界点；已有中央仓库版本不修改、不覆盖。
 
 Spring Boot、JDK、Jakarta EE 等兼容信息通过 README、兼容性矩阵和发布说明维护，
 不再编码到 Maven artifact version 中。例如：
 
 | 项目 | 值 |
 | --- | --- |
-| 项目版本 | `4.0.0` |
+| 项目版本 | `4.0.1` |
 | Spring Boot | `3.5.x` |
 | JDK | `21` |
 
@@ -102,7 +101,7 @@ mvn -pl lcxm-basic-third -am clean install
 统一修改父工程和子模块版本：
 
 ```bash
-mvn versions:set -DnewVersion="4.0.0" -DprocessAllModules=true -DgenerateBackupPoms=false
+mvn versions:set -DnewVersion="4.0.1" -DprocessAllModules=true -DgenerateBackupPoms=false
 ```
 
 确认版本：
@@ -118,7 +117,7 @@ mvn help:evaluate -Dexpression=project.version -q -DforceStdout
 ```bash
 git status
 git add .
-git commit -m "release: 4.0.0"
+git commit -m "release: 4.0.1"
 ```
 
 ## Git Tag
@@ -126,8 +125,8 @@ git commit -m "release: 4.0.0"
 正式发布 tag 推荐直接使用版本号：
 
 ```bash
-git tag -a v4.0.0 -m "Release 4.0.0"
-git push origin v4.0.0
+git tag -a v4.0.1 -m "Release 4.0.1"
+git push origin v4.0.1
 ```
 
 如果是架构拆分、迁移前后保留基线，可以使用语义 tag：
@@ -143,27 +142,17 @@ git tag -a lcxm-basic-post-split-3.5.0-jdk17-1.1.0 -m "拆分后版本"
 
 发布使用 `deploy` profile。
 
-父 POM 单独发布：
+Central Publishing Maven Plugin 会将同一次 reactor 构建产生的 parent POM 和正式子模块组成一个
+deployment，统一校验并发布：
 
 ```bash
-mvn deploy -N -Pdeploy
-```
-
-基础模块按依赖顺序发布：
-
-```bash
-mvn clean deploy -pl lcxm-basic-core,lcxm-basic-excel,lcxm-basic-framework,lcxm-basic-mybatis-plus,lcxm-basic-srpc,lcxm-basic-third,lcxm-basic-secure-id -Pdeploy
-```
-
-starter 模块发布：
-
-```bash
-mvn clean deploy -pl lcxm-spring-boot-starters/lcxm-generator-spring-boot-starter,lcxm-spring-boot-starters/lcxm-mq-data-bridge-spring-boot-starter,lcxm-spring-boot-starters/lcxm-quartz-spring-boot-starter -Pdeploy
+mvn clean deploy -Pdeploy
 ```
 
 注意：
 
-- 发布基础模块时不要随意加 `-am`，避免重复部署父 POM。
+- 不再先单独部署 parent POM，避免将同一版本拆成多个 Central deployment。
+- `lcxm-trial` 是本地试验应用，配置了跳过部署。
 - `lcxm-spring-boot-starters` 是聚合模块，本身配置了跳过部署，业务使用具体 starter。
 - 如遇 SpotBugs 阻塞但本次确认不需要执行，可临时加 `-Dskip.spotbugs=true`，但应在发版记录中说明。
 

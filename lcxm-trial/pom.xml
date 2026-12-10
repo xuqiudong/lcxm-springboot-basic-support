@@ -6,10 +6,15 @@
     <parent>
         <groupId>cn.xuqiudong.basic</groupId>
         <artifactId>lcxm-springboot-parent</artifactId>
-        <version>4.0.0</version>
+        <version>4.0.1</version>
     </parent>
 
     <artifactId>lcxm-trial</artifactId>
+
+    <!-- 试验应用只参与本地集成验证，不作为公共制品发布到 Maven Central。 -->
+    <properties>
+        <maven.deploy.skip>true</maven.deploy.skip>
+    </properties>
 
   <dependencies>
       <dependency>

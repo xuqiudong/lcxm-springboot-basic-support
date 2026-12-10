@@ -50,7 +50,6 @@ public class CommonUtils {
     /**
      * 通过response输出JSON
      *
-     * @return
      */
     public static void writeJson(Object obj, HttpServletResponse response) {
         response.setCharacterEncoding("UTF-8");
@@ -322,7 +321,6 @@ public class CommonUtils {
      * <p>
      * 描述:
      *
-     * @author Vic.xu
      * @since 2020年3月3日 下午6:03:29
      */
     public static String list2DatabaseIn(List<?> ids) {

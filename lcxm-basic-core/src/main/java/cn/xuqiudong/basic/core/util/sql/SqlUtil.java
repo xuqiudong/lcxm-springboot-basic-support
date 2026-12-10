@@ -48,7 +48,6 @@ public class SqlUtil {
      * @param needParenthesis
      * @return
      * @throws JSQLParserException e
-     * @author Vic.xu
      * @since 2020年3月3日 下午10:31:20
      */
     public static String appendWhereIn(String sql, String column, List<String> conditions, boolean needParenthesis)
@@ -68,7 +67,6 @@ public class SqlUtil {
      * @param needParenthesis
      * @return
      * @throws JSQLParserException
-     * @author Vic.xu
      * @since 2020年3月3日 下午10:31:34
      */
     public static String appendWhereEquals(String sql, String column, Object value, boolean needParenthesis)
@@ -87,7 +85,6 @@ public class SqlUtil {
      * @param needParenthesis 追加的条件是否需要括弧
      * @return
      * @throws JSQLParserException e
-     * @author Vic.xu
      * @since 2020年3月3日 下午10:08:11
      */
     public static String appendWhere(String sql, String append, boolean needParenthesis) throws JSQLParserException {
@@ -112,7 +109,6 @@ public class SqlUtil {
      * @param column
      * @param conditions
      * @return
-     * @author Vic.xu
      * @since 2020年3月3日 下午10:11:43
      */
     public static String findIn(String column, List<String> conditions) {
@@ -125,7 +121,6 @@ public class SqlUtil {
      * @param column
      * @param value
      * @return
-     * @author Vic.xu
      * @since 2020年3月3日 下午10:11:43
      */
     public static String findEquals(String column, Object value) {

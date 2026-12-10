@@ -22,7 +22,7 @@ public class ListUtils {
      * @param list 原list
      * @param size 切割后的每个list的size
      * @param <T>  泛型
-     * @return List<List < T>>
+     * @return 分组后的列表
      */
 
     public static <T> List<List<T>> partition(List<T> list, int size) {

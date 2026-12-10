@@ -124,7 +124,7 @@ public class PageInfo<T> implements Serializable {
 
 
     /**
-     * hasMore是否有更多的数据 page * size < total
+     * hasMore 是否有更多的数据，即 {@code page * size < total}
      */
     public boolean getHasMore() {
         return page * size < total;

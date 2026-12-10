@@ -66,9 +66,9 @@ public class JsonUtil {
      * 将JSON转换成对象 TypeReference方式
      *
      * @param src
-     * @param typeReference EG: 转单个对象的时候  类似new TypeReference<User>(){}
-     *                      EG: 转list对象的时候 类似 new TypeReference<List<User>>() {}
-     *                      EG: 转map对象jsonToObject(json, new TypeReference<Map<String,User>>() {});
+     * @param typeReference 类型引用，例如 {@code new TypeReference<User>() {}}、
+     *                      {@code new TypeReference<List<User>>() {}} 或
+     *                      {@code new TypeReference<Map<String, User>>() {}}
      * @param <T>
      * @return
      */

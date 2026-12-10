@@ -22,7 +22,7 @@ import java.util.Enumeration;
 
 /**
  * 接口的出入参日志记录
- * LogPrint && RequestMapping
+ * {@code LogPrint && RequestMapping}
  *
  * @author VIC
  *
@@ -50,10 +50,9 @@ public class RequestLogPrintAspect {
     }
 
     /**
-     * 日志记录的切面 LogPrint && RequestMapping
+     * 日志记录的切面 {@code LogPrint && RequestMapping}
      * (execution(* pers.vic.api.*.controller.*.*(..))
-     * "(@annotation(pers.vic.boot.base.aspect.annotation.LogPrint)) && (@annotation(org.springframework.web.bind
-     * .annotation.RequestMapping))"
+     * {@code (@annotation(LogPrint)) && (@annotation(RequestMapping))}
      */
     @Pointcut("@annotation(cn.xuqiudong.basic.framework.aspect.annotation.LogPrint)")
     public void log() {

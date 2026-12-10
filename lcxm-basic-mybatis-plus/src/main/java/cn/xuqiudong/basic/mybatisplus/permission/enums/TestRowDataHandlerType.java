@@ -57,7 +57,7 @@ public enum TestRowDataHandlerType implements RowDataHandlerType {
         }
     },
     /**
-     * [age] < 35
+     * {@code age < 35}
      */
     AGE_LT_35 {
         @Override

@@ -10,7 +10,7 @@ import java.util.List;
 /**
  * 描述:
  * 对 BaseMapper 进行改造，支持主键泛型:
- * 子接口：UserMapper extends BaseGenericMapper<User, Integer>
+ * 子接口：{@code UserMapper extends BaseGenericMapper<User, Integer>}
  *
  * @author Vic.xu
  * @since 2025-03-12 10:28

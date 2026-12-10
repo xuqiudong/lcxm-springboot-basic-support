@@ -17,7 +17,7 @@ import java.util.List;
 
 /**
  * 描述: 支持主键泛型的Service；
- * 子类可以： UserService extends BaseGenericService<UserMapper, User, Integer>{}
+ * 子类可以：{@code UserService extends BaseGenericService<UserMapper, User, Integer>}
  *
  * @param <M> mapper
  * @param <T> 实体 extends BaseGenericEntity

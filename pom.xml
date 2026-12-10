@@ -6,7 +6,7 @@
 
     <groupId>cn.xuqiudong.basic</groupId>
     <artifactId>lcxm-springboot-parent</artifactId>
-    <version>4.0.0</version>
+    <version>4.0.1</version>
     <packaging>pom</packaging>
 
     <!-- 项目发布元数据 -->
@@ -70,7 +70,7 @@
 
         <maven-compiler-plugin.version>3.14.1</maven-compiler-plugin.version>
         <maven-surefire-plugin.version>3.5.6</maven-surefire-plugin.version>
-        <maven-javadoc-plugin.version>3.11.3</maven-javadoc-plugin.version>
+        <maven-javadoc-plugin.version>3.12.0</maven-javadoc-plugin.version>
         <maven-jar-plugin.version>3.4.2</maven-jar-plugin.version>
         <maven-source-plugin.version>3.3.1</maven-source-plugin.version>
         <maven-resources-plugin.version>3.3.1</maven-resources-plugin.version>
@@ -639,6 +639,8 @@
             <id>deploy</id>
             <properties>
                 <skip.spotbugs>true</skip.spotbugs>
+                <!-- 发布前已完成完整校验，deploy 阶段不重复执行单元测试。 -->
+                <skip.test>true</skip.test>
             </properties>
             <build>
                 <plugins>

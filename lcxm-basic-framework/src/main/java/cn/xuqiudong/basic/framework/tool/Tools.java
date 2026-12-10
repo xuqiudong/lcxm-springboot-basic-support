@@ -58,7 +58,6 @@ public final class Tools {
     /**
      * 获得当前线程中的session 不存在则返回null
      *
-     * @return
      */
     public static HttpSession currentSession() {
         ServletRequestAttributes attr = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
@@ -73,7 +72,8 @@ public final class Tools {
     /**
      * 通过response输出JSON
      *
-     * @return
+     * @param obj      待输出的对象
+     * @param response HTTP 响应
      */
     public static void writeJson(Object obj, HttpServletResponse response) {
         response.setCharacterEncoding("UTF-8");

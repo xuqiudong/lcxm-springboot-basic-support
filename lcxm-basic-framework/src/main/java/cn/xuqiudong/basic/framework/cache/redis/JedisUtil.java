@@ -333,7 +333,6 @@ public class JedisUtil {
      *
      * @param keyPrefix
      * @return List<Object>
-     * @author zhuliyun
      * @since 2016年9月5日
      */
     public static List<Object> getObjectListByKeyPrefix(String keyPrefix) {
@@ -495,7 +494,6 @@ public class JedisUtil {
      *
      * @param keyPrefix
      * @return Set<String>
-     * @author zhuliyun
      * @since 2016年9月5日
      */
     public static Set<String> getKeysByPrefix(String keyPrefix) {

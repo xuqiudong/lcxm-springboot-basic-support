@@ -5,21 +5,21 @@
 格式参考 Keep a Changelog。自 `4.0.0` 起，版本号遵循 Semantic Versioning 2.0.0；
 Spring Boot 和 JDK 兼容信息单独记录，不编码在 Maven artifact version 中。
 
-## Unreleased
-> 下一次计划发布版本：`4.0.1`。发布前状态为“待发布”；确认所有目标 artifact
-> 已同步到 Maven Central 后，将本节改为具体版本并标注“已发布至 Maven Central”。
+## [4.0.1] - 2026-12-10
 
+> 状态：待发布
 
 ### Added
 
-- lcxm-basic-mybatis-plus: 新增固定 ID 类型父类Entity,解决批量保存时因泛型丢失找不到TypeHandler
+- `lcxm-basic-mybatis-plus`: 新增固定 ID 类型实体基类，解决批量保存时因泛型类型丢失而无法定位
+  `TypeHandler` 的问题。
 
 ### Changed
 
-- spotbugs 报告级别与失败级别均默认设置为Medium(参数pom中的属性spotbugs.threshold, spotbugs.failThreshold)
-    - 修复spotbugs扫描出的问题代码
-- 配置checkstyle插件, 以阿里巴巴代码规范为准绳配置其checkstyleRules; 另配置项目级别的.editorconfig, 保持idea格式化和规则兼容.
-    - 修复checkstyle 扫描出的问题代码
+- `lcxm-springboot-parent`: 将 SpotBugs 报告级别与失败级别默认设置为 `Medium`，对应属性为
+  `spotbugs.threshold` 和 `spotbugs.failThreshold`。
+- `lcxm-springboot-parent`: 增加 Checkstyle 代码规范检查，并统一项目 EditorConfig 配置。
+- 修复 Checkstyle 和 SpotBugs 检查发现的代码问题。
 
 ## [4.0.0] - 2026-09-05
 

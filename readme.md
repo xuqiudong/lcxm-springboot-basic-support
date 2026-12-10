@@ -53,7 +53,7 @@ Starter 子模块：
 <dependency>
     <groupId>cn.xuqiudong.basic</groupId>
     <artifactId>lcxm-basic-core</artifactId>
-    <version>4.0.0</version>
+    <version>4.0.1</version>
 </dependency>
 ```
 
@@ -63,7 +63,7 @@ Starter 子模块：
 <dependency>
     <groupId>cn.xuqiudong.basic</groupId>
     <artifactId>lcxm-basic-third</artifactId>
-    <version>4.0.0</version>
+    <version>4.0.1</version>
 </dependency>
 ```
 
@@ -130,7 +130,7 @@ mvn -pl lcxm-basic-third -am clean install
 
 ## Version And Release
 
-下一次计划发布版本：`4.0.0`（待发布）
+当前准备发布版本：`4.0.1`（待发布）
 
 从 `4.0.0` 开始，版本号遵循 Semantic Versioning 2.0.0：
 

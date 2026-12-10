@@ -72,7 +72,7 @@ public class ControllerContext extends BaseContext {
     }
 
     /**
-     * 获取泛型: 默认支持<Service, Entity>
+     * 获取泛型，默认支持 {@code <Service, Entity>}。
      */
     @Override
     public List<String> genericClassNameList(TableInfo tableInfo, ConfigBundle bundle,

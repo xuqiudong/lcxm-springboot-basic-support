@@ -39,7 +39,6 @@ public final class WebCommonUtils {
      *
      * @param request
      * @return request
-     * @author Vic.xu
      */
     public static HttpServletRequest checkMultipart(HttpServletRequest request) {
         String enctype = request.getContentType();

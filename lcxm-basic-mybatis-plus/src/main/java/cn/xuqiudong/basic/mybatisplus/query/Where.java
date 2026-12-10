@@ -14,7 +14,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 public class Where<T> extends QueryWrapper<T> {
 
     /**
-     * 方便在 xml 中使用 ${where} 而不是${ew.customSqlSegment}, <br /
+     * 方便在 XML 中使用 {@code ${where}}，而不是 {@code ${ew.customSqlSegment}}。
      * 也不需要在mapper方法内写 @Param(Constants.WRAPPER) Wrapper<T> queryWrapper,
      * <code>
      * List<T> selectByWhere(Where where)

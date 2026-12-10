@@ -35,7 +35,7 @@ public abstract class BaseTemplateEngine {
      * @param model        模板参数
      * @param writer       输出目标（如FileWriter、response.getWriter()）
      * @throws Exception 渲染异常
-     * @see TemplateContext#toMapContext()  -> Map<String, Object>
+     * @see TemplateContext#toMapContext()
      */
     protected abstract void render(String templatePath, Map<String, Object> model, Writer writer) throws Exception;
 

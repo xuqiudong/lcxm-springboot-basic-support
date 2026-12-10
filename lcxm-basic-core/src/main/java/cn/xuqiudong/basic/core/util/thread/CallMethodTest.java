@@ -24,7 +24,6 @@ public class CallMethodTest {
      * 描述:
      *
      * @param outtime 超时时间 秒
-     * @author Vic.xu
      * @since 2020年4月3日 下午5:57:23
      */
     public static void test(int outtime) {

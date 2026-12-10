@@ -53,7 +53,7 @@ public class OrderBy {
     /**
      * 转为另一种排序字符串: column1,desc;column2,asc;...
      *
-     * @see PageQuery#getOrders()
+     * @see PageQuery#setOrderBy(OrderBy)
      */
     public String toOrderSqlWithSemicolon() {
         StringJoiner joiner = new StringJoiner(";");

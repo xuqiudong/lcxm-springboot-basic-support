@@ -187,7 +187,6 @@ public class IdUtil {
      * 把map中指定的"id"对应的value解密 Vic.xu
      *
      * @param map
-     * @return 返回自己 方便链式调用
      */
     public static <T extends Map<String, ? super String>> void decryptKey(T map) {
         decryptKey(map, "id");

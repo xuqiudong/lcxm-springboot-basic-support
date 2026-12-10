@@ -9,7 +9,7 @@ import java.util.stream.Collectors;
 
 /**
  * 描述:
- * 把class 泛型类列表转化为泛型字符串 形如: <Integer>, <User, UserMapper>等
+ * 把 Class 泛型类列表转化为泛型字符串，例如 {@code <Integer>}、{@code <User, UserMapper>}。
  *
  * @author Vic.xu
  * @since 2025-09-19 13:45
@@ -17,7 +17,7 @@ import java.util.stream.Collectors;
 public class GenericStringUtils {
 
     /**
-     * 支持 List<Class<?>>
+     * 支持 {@code List<Class<?>>}。
      */
     public static String toGenericString(List<Class<?>> classes) {
         if (classes == null || classes.isEmpty()) {
@@ -29,7 +29,7 @@ public class GenericStringUtils {
     }
 
     /**
-     * 支持可变参数 Class<?>...
+     * 支持可变参数 {@code Class<?>...}。
      */
     public static String toGenericString(Class<?>... classes) {
         if (classes == null || classes.length == 0) {

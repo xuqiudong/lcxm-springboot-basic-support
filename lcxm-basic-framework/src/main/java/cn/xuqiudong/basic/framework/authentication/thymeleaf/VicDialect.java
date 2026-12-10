@@ -11,7 +11,8 @@ import java.util.Set;
 
 /**
  * 描述:自定义的权限方言 , 只需把当前bean注入springBoot即可
- * 权限标签使用方式：<tagName vic:auth="xxCode" ></tageName>   如<div vic:auth="update">xxx</div>
+ * 权限标签使用方式：{@code <tagName vic:auth="xxCode"></tagName>}，例如
+ * {@code <div vic:auth="update">xxx</div>}
  * 参见：StandardDialect
  *
  * @author Vic.xu

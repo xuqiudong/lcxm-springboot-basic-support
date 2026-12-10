@@ -137,7 +137,7 @@ public class DataBridgeGlobalConfigHelper {
     }
 
     /**
-     * 是否可以发送： mq开关 && 发送开关
+     * 是否可以发送：MQ 开关与发送开关均启用。
      */
     public boolean couldSend() {
         boolean enabled = isMqEnable() && isSendEnable();
@@ -148,7 +148,7 @@ public class DataBridgeGlobalConfigHelper {
     }
 
     /**
-     * 是否可以接收： mq开关 && 接收开关
+     * 是否可以接收：MQ 开关与接收开关均启用。
      */
     public boolean couldReceive() {
         boolean enabled = isMqEnable() && isReceiveEnable();

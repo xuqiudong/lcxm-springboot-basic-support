@@ -16,7 +16,7 @@ import java.io.Serializable;
 
 /**
  * 说明 :  controller 的基类 带主键泛型的
- * 子类： UserController extends BaseGenericController<UserService, User, Integer> {
+ * 子类：{@code UserController extends BaseGenericController<UserService, User, Integer>}
  * 去掉service S上的Mapper泛型，用?代替，省的子类需要再写一遍泛型
  *
  * @author Vic.xu

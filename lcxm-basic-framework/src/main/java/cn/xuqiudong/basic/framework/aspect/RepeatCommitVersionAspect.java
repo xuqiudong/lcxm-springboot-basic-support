@@ -16,7 +16,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
  * 描述:form重复提交版本检测，    依赖于数据库字段 ;
- * 用于：{@link org.springframework.web.bind.annotation.RequestMapping } &&
+ * 用于：{@link org.springframework.web.bind.annotation.RequestMapping } 与
  * {@link  RepeatCommitVersion }
  *
  * @author Vic.xu

@@ -46,8 +46,7 @@ public class BatchExecuteOperation {
      *
      * 说明 :  初始化批量执行操作， 使用默认的分片size
      *
-     * @return
-     * @author Vic.xu
+     * @return 初始化后的批量执行器
      * @since 2020年3月11日 下午1:00:59
      */
     public static BatchExecuteOperation init() {
@@ -60,8 +59,7 @@ public class BatchExecuteOperation {
      * 说明 :  初始化批量执行操作
      *
      * @param partitionSize list数据需要分割的默认大小(每个部分的数据大小)
-     * @return
-     * @author Vic.xu
+     * @return 初始化后的批量执行器
      * @since 2020年3月11日 上午11:23:47
      */
     public static BatchExecuteOperation init(int partitionSize) {
@@ -79,8 +77,7 @@ public class BatchExecuteOperation {
      *
      * @param batchList 需要批量操作的对象list，会根据partitionSize切分成n个list， 然后启动n个线程同步执行
      * @param callback  ☆☆☆对切片后的list进行处理，如果要用集合收集处理结果，切记使用线程安全的集合，如CopyOnWriteArrayList，ConcurrentHashMap等
-     * @return
-     * @author Vic.xu
+     * @return 当前批量执行器
      * @since 2020年3月11日 下午12:42:46
      */
     @SuppressWarnings({"rawtypes", "unchecked"})
@@ -119,9 +116,8 @@ public class BatchExecuteOperation {
      *
      * 说明 :  阻塞，等待线程池中的线程全部执行完毕
      *
-     * @return
+     * @return 是否正常完成全部任务
      * @throws InterruptedException
-     * @author Vic.xu
      * @since 2020年3月11日 下午12:43:15
      */
     public boolean shutdown() throws Exception {

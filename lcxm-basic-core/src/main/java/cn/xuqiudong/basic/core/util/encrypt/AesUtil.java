@@ -17,7 +17,7 @@ import java.security.SecureRandom;
  * 解密： 把base64的密文转byte数组后拆分为随机因子和密文，然后进行ASE解密
  * </p>
  *
- * <a href="https://www.liaoxuefeng.com/wiki/1252599548343744/1304227762667553:>aes</a>
+ * <a href="https://www.liaoxuefeng.com/wiki/1252599548343744/1304227762667553">AES</a>
  * 在CBC模式下，需要一个随机生成的16字节IV参数，必须使用SecureRandom生成。因为多了一个IvParameterSpec实例，因此，初始化方法需要调用Cipher的一个重载方法并传入IvParameterSpec。
  *
  * @author Vic.xu

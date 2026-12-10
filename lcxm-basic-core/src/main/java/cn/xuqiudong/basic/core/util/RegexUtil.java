@@ -118,7 +118,7 @@ public class RegexUtil {
      * @param srcStr
      * @param regexStr
      * @param arr      正则位置数组
-     * @return List<String [ ]>
+     * @return 匹配结果数组列表
      */
     public static List<String[]> getList(String srcStr, String regexStr, int[] arr) {
         boolean check = StringUtils.isEmpty(srcStr) || StringUtils.isEmpty(regexStr) || (arr == null || arr.length < 1);
