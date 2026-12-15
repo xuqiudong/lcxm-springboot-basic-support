@@ -60,20 +60,19 @@ public class Code2TextPreloadRunner implements ApplicationRunner {
         }
 
         if (preloadableResolvers.isEmpty()) {
-            LOGGER.info("code2text: 没有需要预加载的Code2TextResolver");
+            LOGGER.debug("[Code2Text] 没有需要预加载的 Resolver");
             return;
         }
-        LOGGER.info("code2text: 开始预加载 resolver 缓存数据, 共 {} 个预加载resolver", preloadableResolvers.size());
         // 只有实现 Code2TextPreloadable 的 Resolver 才会进入预加载流程。
         for (Code2TextPreloadable preloadable : preloadableResolvers) {
             String region = preloadable.getRegion();
             Map<String, String> data = preloadable.preload();
             if (data == null || data.isEmpty()) {
-                LOGGER.info("code2text: 预加载 {} 缓存数据为空", region);
+                LOGGER.debug("[Code2Text] 缓存预加载结果为空：region={}", region);
                 continue;
             }
-            LOGGER.info("code2text: 预加载 {} 缓存数据完成, size: {}", region, data.size());
             cacheManager.preload(region, data);
+            LOGGER.info("[Code2Text] 缓存预加载完成：region={}, count={}", region, data.size());
         }
     }
 }

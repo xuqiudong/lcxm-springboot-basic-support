@@ -47,13 +47,13 @@ public class Code2TextRedisEvictListener implements MessageListener {
         String content = new String(message.getBody(), StandardCharsets.UTF_8);
         String[] parts = content.split("\\|", 2);
         if (parts.length != 2 || parts[0].isBlank() || parts[1].isBlank()) {
-            LOGGER.warn("忽略无效的 Code2Text Redis 缓存失效消息: {}", content);
+            LOGGER.warn("[Code2Text] 忽略无效 Redis 缓存失效消息：message={}", content);
             return;
         }
 
         String region = parts[0];
         String key = "*".equals(parts[1]) ? null : parts[1];
-        LOGGER.debug("监听到 Code2Text Redis 缓存失效消息: {}", content);
+        LOGGER.debug("[Code2Text] 收到 Redis 缓存失效消息：message={}", content);
 
         if (key == null) {
             cacheManager.invalidateAll(region);

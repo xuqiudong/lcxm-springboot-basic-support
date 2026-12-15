@@ -4,8 +4,6 @@ import cn.xuqiudong.basic.framework.code2text.model.ResolverMeta;
 import cn.xuqiudong.basic.framework.code2text.resolver.Code2TextResolver;
 import cn.xuqiudong.basic.framework.code2text.type.Code2TextType;
 import cn.xuqiudong.basic.framework.code2text.type.VoidCode2Text;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /**
  * Description:
@@ -15,9 +13,6 @@ import org.slf4j.LoggerFactory;
  * @since 2026-06-22 8:59
  */
 public class VoidCode2TextResolver implements Code2TextResolver {
-
-
-    private static final Logger LOGGER = LoggerFactory.getLogger(VoidCode2TextResolver.class);
 
     @Override
     public ResolverMeta meta() {
@@ -31,7 +26,6 @@ public class VoidCode2TextResolver implements Code2TextResolver {
 
     @Override
     public String codeToText(Object code) {
-        LOGGER.warn("VoidCode2TextResolver.codeToText() is called.");
         return code + "";
     }
 

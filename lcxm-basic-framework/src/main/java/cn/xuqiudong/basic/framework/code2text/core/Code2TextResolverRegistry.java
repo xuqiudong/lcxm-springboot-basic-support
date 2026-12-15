@@ -18,6 +18,7 @@ import org.springframework.util.Assert;
 
 import java.util.Collection;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -39,11 +40,17 @@ public class Code2TextResolverRegistry implements InitializingBean {
     private static final Map<Class<? extends Code2TextType>, Code2TextResolver> REGISTRY = new ConcurrentHashMap<>();
 
     /**
-     * 占位符 解析器注册表
-     * Code2TextType class -> proxy resolver
+     * 后备解析器注册表，仅在普通注册表没有对应类型时使用。
+     * Code2TextType class -> placeholder resolver
      */
     private static final Map<Class<? extends Code2TextType>, Code2TextResolver> PLACEHOLDER_REGISTRY =
             new ConcurrentHashMap<>();
+
+    /**
+     * 已输出过缺失告警的类型，避免批量转换时重复刷屏。
+     */
+    private static final Set<Class<? extends Code2TextType>> MISSING_RESOLVER_WARNED =
+            ConcurrentHashMap.newKeySet();
 
     /**
      * 空解析器
@@ -73,15 +80,15 @@ public class Code2TextResolverRegistry implements InitializingBean {
 
         resolverProvider.orderedStream().forEach(this::doRegister);
 
-        LOGGER.info("Code2TextResolverRegistry init success, resolver size: {}",
-                REGISTRY.size());
+        LOGGER.info("[Code2Text] Resolver 注册完成：count={}",
+                REGISTRY.size() + PLACEHOLDER_REGISTRY.size());
     }
 
     /**
-     * 对外获取 Resolver
-     * 1. 获取解析器
-     * 2. 获取占位符解析器
-     * 3. 如果没有则返回 VoidCode2TextResolver
+     * 按普通实现、占位实现、空实现的顺序获取 Resolver。
+     *
+     * @param typeClass Code2Text 类型
+     * @return 匹配的 Resolver；不存在任何实现时返回空 Resolver
      */
     public static Code2TextResolver get(Class<? extends Code2TextType> typeClass) {
         Code2TextResolver resolver = REGISTRY.get(typeClass);
@@ -92,7 +99,10 @@ public class Code2TextResolverRegistry implements InitializingBean {
         if (resolver != null) {
             return resolver;
         }
-        LOGGER.warn("Code2TextResolver not found: [{}], will use VoidCode2TextResolver!", typeClass.getName());
+        if (MISSING_RESOLVER_WARNED.add(typeClass)) {
+            LOGGER.warn("[Code2Text] 未找到 Resolver：type={}，使用空 Resolver",
+                    typeClass.getName());
+        }
         return VOID_RESOLVER;
     }
 
@@ -110,13 +120,13 @@ public class Code2TextResolverRegistry implements InitializingBean {
         // 不需要缓存 则直接注册 解析器
         if (!resolver.needCache()) {
             register2Map(resolver);
-            LOGGER.info("Code2Text resolver registered(need not cache): [{}] ",
+            LOGGER.debug("[Code2Text] Resolver 已注册：type={}, cacheEnabled=false",
                     resolver.type().getName());
             return;
         }
         if (ObjectUtils.anyNull(configProvider, regionFactory, cacheManager)) {
             register2Map(resolver);
-            LOGGER.info("Code2Text resolver registered(no cache region): [{}] , ",
+            LOGGER.debug("[Code2Text] Resolver 已注册：type={}, cacheEnabled=false, reason=缓存组件不可用",
                     resolver.type().getName());
             return;
         }
@@ -135,7 +145,7 @@ public class Code2TextResolverRegistry implements InitializingBean {
 
         register2Map(proxy);
 
-        LOGGER.info("Code2Text resolver registered: {}, region: {}",
+        LOGGER.debug("[Code2Text] Resolver 已注册：resolver={}, region={}, cacheEnabled=true",
                 resolver.getClass().getSimpleName(), regionName);
     }
 
@@ -148,8 +158,9 @@ public class Code2TextResolverRegistry implements InitializingBean {
 
 
     /**
-     * 注册 解析器:
-     * 如果是 PlaceholderCode2TextResolver 则注册到 PLACEHOLDER_REGISTRY
+     * 根据解析器类型注册到普通集合或后备集合。
+     *
+     * @param resolver 待注册的 Resolver
      */
     private static void register2Map(Code2TextResolver resolver) {
         Assert.notNull(resolver, "resolver can not be null");
@@ -158,6 +169,7 @@ public class Code2TextResolverRegistry implements InitializingBean {
         } else {
             REGISTRY.put(resolver.type(), resolver);
         }
+        MISSING_RESOLVER_WARNED.remove(resolver.type());
     }
 
 }

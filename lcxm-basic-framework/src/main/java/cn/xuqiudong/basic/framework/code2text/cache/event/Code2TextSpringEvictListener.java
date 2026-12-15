@@ -52,7 +52,7 @@ public class Code2TextSpringEvictListener
      */
     @Override
     public void onApplicationEvent(Code2TextCacheEvictEvent event) {
-        LOGGER.debug("监听到 Code2Text 缓存失效事件，准备清理 {} 下的 {} 缓存",
+        LOGGER.debug("[Code2Text] 清理缓存：region={}, key={}",
                 event.getRegion(),
                 event.isAll() ? "全部" : event.getKey());
 

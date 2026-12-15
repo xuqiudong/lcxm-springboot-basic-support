@@ -50,6 +50,26 @@ public class Code2TextAutoConfiguration {
     private static final Logger LOGGER = LoggerFactory.getLogger(Code2TextAutoConfiguration.class);
 
     /**
+     * 创建 Code2Text 自动配置并输出当前生效的配置摘要。
+     *
+     * <p>仅记录功能开关和缓存策略，不输出 Redis 连接等敏感信息。</p>
+     *
+     * @param properties Code2Text 配置
+     */
+    public Code2TextAutoConfiguration(Code2TextProperties properties) {
+        Code2TextProperties.Cache cache = properties.getCache();
+        LOGGER.info("[Code2Text] 配置：enabled={}, mode={}, localTtl={}, redisTtl={}, "
+                        + "maximumSize={}, textToCodeCacheable={}, redisBroadcastEnabled={}",
+                properties.isEnabled(),
+                cache.getMode(),
+                cache.getLocalTtl(),
+                cache.getRedisTtl(),
+                cache.getMaximumSize(),
+                cache.isTextToCodeCacheable(),
+                cache.isRedisBroadcastEnabled());
+    }
+
+    /**
      * 创建缓存区域配置提供者。
      *
      * @param properties Code2Text 配置
@@ -58,7 +78,6 @@ public class Code2TextAutoConfiguration {
     @Bean
     @ConditionalOnMissingBean
     public CacheRegionConfigProvider cacheRegionConfigProvider(Code2TextProperties properties) {
-        LOGGER.info("code2text: DefaultCacheRegionConfigProvider init...");
         return new DefaultCacheRegionConfigProvider(properties);
     }
 
@@ -70,7 +89,6 @@ public class Code2TextAutoConfiguration {
     @Bean
     @ConditionalOnMissingBean
     public Code2TextCacheManager code2TextCacheManager() {
-        LOGGER.info("code2text: DefaultCode2TextCacheManager init...");
         return new DefaultCode2TextCacheManager();
     }
 
@@ -89,7 +107,6 @@ public class Code2TextAutoConfiguration {
     public CacheRegionFactory cacheRegionFactory(
             Code2TextProperties properties,
             ObjectProvider<StringRedisTemplate> redisProvider) {
-        LOGGER.info("code2text: DefaultCacheRegionFactory init...");
         return new DefaultCacheRegionFactory(
                 properties.getCache().getMode(),
                 redisProvider.getIfAvailable());
@@ -111,7 +128,6 @@ public class Code2TextAutoConfiguration {
             CacheRegionFactory regionFactory,
             Code2TextCacheManager cacheManager,
             CacheRegionConfigProvider configProvider) {
-        LOGGER.info("code2text: Code2TextResolverRegistry init...");
         return new Code2TextResolverRegistry(
                 resolverProvider,
                 regionFactory,
@@ -127,7 +143,6 @@ public class Code2TextAutoConfiguration {
     @Bean
     @ConditionalOnMissingBean
     public EnumCode2TextResolver enumCode2TextResolver() {
-        LOGGER.info("code2text: EnumCode2TextResolver init...");
         return new EnumCode2TextResolver();
     }
 
@@ -139,8 +154,7 @@ public class Code2TextAutoConfiguration {
     @Bean
     @ConditionalOnMissingBean
     public DefaultUserCode2TextResolver defaultUserCode2TextResolver() {
-        LOGGER.warn("code2text: DefaultUserCode2TextResolver init. "
-                + "Please define an implementation class for UserCode2Text by yourself");
+        LOGGER.warn("[Code2Text] 使用默认 UserCode2Text 占位 Resolver，请在业务项目提供真实实现");
         return new DefaultUserCode2TextResolver();
     }
 
@@ -159,7 +173,6 @@ public class Code2TextAutoConfiguration {
     public Code2TextSpringEvictListener code2TextEvictSpringListener(
             Code2TextCacheManager cacheManager,
             ObjectProvider<Code2TextCacheInvalidationPublisher> publisherProvider) {
-        LOGGER.info("code2text: Spring cache eviction listener init...");
         List<Code2TextCacheInvalidationPublisher> publishers =
                 publisherProvider.orderedStream().toList();
         return new Code2TextSpringEvictListener(cacheManager, publishers);
@@ -175,7 +188,6 @@ public class Code2TextAutoConfiguration {
     @ConditionalOnMissingBean
     public Code2TextCacheHelper code2TextCacheHelper(
             ApplicationEventPublisher applicationEventPublisher) {
-        LOGGER.info("code2text: cache eviction helper init...");
         Code2TextCacheHelper.setPublisher(applicationEventPublisher);
         return new Code2TextCacheHelper();
     }
@@ -189,7 +201,6 @@ public class Code2TextAutoConfiguration {
     @Bean
     @ConditionalOnMissingBean
     public Code2TextPreloadRunner code2TextPreloadRunner(Code2TextCacheManager cacheManager) {
-        LOGGER.info("code2text: cache preload runner init...");
         return new Code2TextPreloadRunner(cacheManager);
     }
 }

@@ -65,7 +65,7 @@ public class Code2TextCacheHelper {
         Assert.isTrue(Code2TextType.class.isAssignableFrom(typeClass),
                 typeClass.getName() + " is not a Code2TextType class");
         if (publisher == null) {
-            LOGGER.error("Code2Text not initialized");
+            LOGGER.error("[Code2Text] 缓存失效事件发布失败：Code2Text 尚未初始化");
             return;
         }
         publisher.publishEvent(new Code2TextCacheEvictEvent(typeClass.getSimpleName(), code));

@@ -9,6 +9,8 @@ import cn.xuqiudong.basic.framework.code2text.type.UserCode2Text;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.concurrent.atomic.AtomicBoolean;
+
 /**
  * Description:
  * 因为 BaseMpEntity 中 使用了 UserCode2Text 类型，所以这里需要实现一个默认的占位符解析器(但是不做真的解析)
@@ -20,6 +22,11 @@ import org.slf4j.LoggerFactory;
 public class DefaultUserCode2TextResolver implements Code2TextResolver, PlaceholderCode2TextResolver {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(DefaultUserCode2TextResolver.class);
+
+    /**
+     * 默认实现缺失告警标记，避免批量转换时重复输出相同日志。
+     */
+    private static final AtomicBoolean MISSING_IMPLEMENTATION_WARNED = new AtomicBoolean();
 
 
     @Override
@@ -34,18 +41,27 @@ public class DefaultUserCode2TextResolver implements Code2TextResolver, Placehol
 
     @Override
     public String codeToText(Object code) {
-        LOGGER.warn("DefaultUserCode2TextResolver.codeToText() is called, cause no implementation found.");
+        warnMissingImplementation();
         return "" + code;
     }
 
     @Override
     public Object textToCode(String text) {
-        LOGGER.warn("DefaultUserCode2TextResolver.textToCode() is called, , cause no implementation found. ");
+        warnMissingImplementation();
         return text;
     }
 
     @Override
     public boolean needCache() {
         return false;
+    }
+
+    /**
+     * 首次使用默认占位实现时输出告警。
+     */
+    private void warnMissingImplementation() {
+        if (MISSING_IMPLEMENTATION_WARNED.compareAndSet(false, true)) {
+            LOGGER.warn("[Code2Text] UserCode2Text 使用默认占位 Resolver，请提供业务实现");
+        }
     }
 }

@@ -76,13 +76,14 @@ public class EnrichFieldMetaBuilder {
         for (EnrichFieldModel model : incompleteEnrichFields) {
             String from = model.getFrom();
             if (StringUtils.isBlank(from)) {
-                LOGGER.warn("[{}] from is blank", model.getPropDesc().getField().getName());
+                LOGGER.warn("[Code2Text] 忽略无效填充字段：field={}, reason=from 为空",
+                        model.getPropDesc().getField().getName());
                 continue;
             }
             // from 必须来自非 enrich 字段
             PropDesc fromProp = sourceFieldMap.get(from);
             if (fromProp == null) {
-                LOGGER.warn("[{}] from field not found", from);
+                LOGGER.warn("[Code2Text] 忽略无效填充字段：from={}, reason=来源字段不存在", from);
                 continue;
             }
             model.setFromPropDesc(fromProp);
