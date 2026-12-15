@@ -4,9 +4,8 @@ import cn.xuqiudong.basic.framework.code2text.annotation.Code2Text;
 import cn.xuqiudong.basic.framework.code2text.cache.CacheRegionConfigProvider;
 import cn.xuqiudong.basic.framework.code2text.cache.CacheRegionFactory;
 import cn.xuqiudong.basic.framework.code2text.cache.Code2TextCacheManager;
-import cn.xuqiudong.basic.framework.code2text.cache.event.Code2TextRedisEvictListener;
+import cn.xuqiudong.basic.framework.code2text.cache.event.Code2TextCacheInvalidationPublisher;
 import cn.xuqiudong.basic.framework.code2text.cache.event.Code2TextSpringEvictListener;
-import cn.xuqiudong.basic.framework.code2text.cache.event.RedisCacheEvictPublisher;
 import cn.xuqiudong.basic.framework.code2text.cache.impl.DefaultCacheRegionConfigProvider;
 import cn.xuqiudong.basic.framework.code2text.cache.impl.DefaultCacheRegionFactory;
 import cn.xuqiudong.basic.framework.code2text.cache.impl.DefaultCode2TextCacheManager;
@@ -23,48 +22,50 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.core.StringRedisTemplate;
-import org.springframework.data.redis.listener.ChannelTopic;
-import org.springframework.data.redis.listener.RedisMessageListenerContainer;
+
+import java.util.List;
 
 /**
- * 描述:
- * 序列化时 编码转文本 自动装配类
+ * Code2Text 基础自动配置。
+ *
+ * <p>负责解析器注册、本地缓存和缓存失效事件等通用能力。Redis 二级缓存及
+ * 跨节点广播由 {@link Code2TextRedisAutoConfiguration} 按配置装配。</p>
  *
  * @author Vic.xu
  * @see Code2Text
- * @since 2026-01-14 17:22
+ * @since 2026-01-14
  */
-@Configuration
+@Configuration(proxyBeanMethods = false)
 @ConditionalOnClass(ObjectMapper.class)
-@ConditionalOnProperty(prefix = "lcxm.framework.code2text", name = "enabled", havingValue = "true",
+@ConditionalOnProperty(prefix = Code2TextProperties.PREFIX, name = "enabled", havingValue = "true",
         matchIfMissing = true)
+@EnableConfigurationProperties(Code2TextProperties.class)
 public class Code2TextAutoConfiguration {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(Code2TextAutoConfiguration.class);
 
-    public static final String CHANNEL = "code2text:cache:evict";
-
-    public Code2TextAutoConfiguration() {
-        LOGGER.info("code2text: Code2TextAutoConfiguration init...");
-    }
-
     /**
-     * 缓存配置提供者
+     * 创建缓存区域配置提供者。
+     *
+     * @param properties Code2Text 配置
+     * @return 缓存区域配置提供者
      */
     @Bean
     @ConditionalOnMissingBean
-    public CacheRegionConfigProvider cacheRegionConfigProvider() {
+    public CacheRegionConfigProvider cacheRegionConfigProvider(Code2TextProperties properties) {
         LOGGER.info("code2text: DefaultCacheRegionConfigProvider init...");
-        return new DefaultCacheRegionConfigProvider();
+        return new DefaultCacheRegionConfigProvider(properties);
     }
 
     /**
-     * 缓存管理器: 入口，对应一个resolver ,路由到指定的 Region
+     * 创建缓存管理器，统一管理各 Resolver 对应的缓存区域。
+     *
+     * @return Code2Text 缓存管理器
      */
     @Bean
     @ConditionalOnMissingBean
@@ -74,34 +75,56 @@ public class Code2TextAutoConfiguration {
     }
 
     /**
-     * 缓存工厂: 创建 CacheRegion
+     * 创建缓存区域工厂。
+     *
+     * <p>Caffeine 模式不要求存在 Redis Bean；REDIS 模式在实际创建缓存区域时
+     * 校验 {@link StringRedisTemplate}，避免默认配置触发 Redis 依赖。</p>
+     *
+     * @param properties    Code2Text 配置
+     * @param redisProvider Redis 操作模板提供者
+     * @return 缓存区域工厂
      */
     @Bean
     @ConditionalOnMissingBean
-    public CacheRegionFactory cacheRegionFactory(ObjectProvider<StringRedisTemplate> redisTemplate) {
+    public CacheRegionFactory cacheRegionFactory(
+            Code2TextProperties properties,
+            ObjectProvider<StringRedisTemplate> redisProvider) {
         LOGGER.info("code2text: DefaultCacheRegionFactory init...");
-        return new DefaultCacheRegionFactory(redisTemplate.getIfAvailable());
+        return new DefaultCacheRegionFactory(
+                properties.getCache().getMode(),
+                redisProvider.getIfAvailable());
     }
 
     /**
-     * 解析器注册表: 注册每个类型的code转text的解析器
-     * 并创建带缓存的解析器 代理类
+     * 创建 Resolver 注册表，并为需要缓存的 Resolver 创建缓存代理。
+     *
+     * @param resolverProvider Resolver 提供者
+     * @param regionFactory    缓存区域工厂
+     * @param cacheManager     缓存管理器
+     * @param configProvider   缓存区域配置提供者
+     * @return Resolver 注册表
      */
     @Bean
     @ConditionalOnMissingBean
-    public Code2TextResolverRegistry code2TextResolverRegistry(ObjectProvider<Code2TextResolver> resolverProvider,
-                                                               CacheRegionFactory regionFactory,
-                                                               Code2TextCacheManager cacheManager,
-                                                               CacheRegionConfigProvider configProvider) {
+    public Code2TextResolverRegistry code2TextResolverRegistry(
+            ObjectProvider<Code2TextResolver> resolverProvider,
+            CacheRegionFactory regionFactory,
+            Code2TextCacheManager cacheManager,
+            CacheRegionConfigProvider configProvider) {
         LOGGER.info("code2text: Code2TextResolverRegistry init...");
-        return new Code2TextResolverRegistry(resolverProvider, regionFactory, cacheManager, configProvider);
+        return new Code2TextResolverRegistry(
+                resolverProvider,
+                regionFactory,
+                cacheManager,
+                configProvider);
     }
 
     /**
-     * 枚举解析器
+     * 创建枚举 Code2Text 解析器。
+     *
+     * @return 枚举解析器
      */
     @Bean
-//    @ConditionalOnMissingGenericBean(beanInterface = Code2TextResolver.class, genericType = EnumCode2Text.class)
     @ConditionalOnMissingBean
     public EnumCode2TextResolver enumCode2TextResolver() {
         LOGGER.info("code2text: EnumCode2TextResolver init...");
@@ -109,88 +132,64 @@ public class Code2TextAutoConfiguration {
     }
 
     /**
-     * userCode 解析器
+     * 创建默认用户编码解析器。
+     *
+     * @return 默认用户编码解析器
      */
     @Bean
     @ConditionalOnMissingBean
     public DefaultUserCode2TextResolver defaultUserCode2TextResolver() {
-        LOGGER.warn(
-                "code2text: DefaultUserCode2TextResolver init. Please define an implementation class for " +
-                        "UserCode2Text by yourself");
+        LOGGER.warn("code2text: DefaultUserCode2TextResolver init. "
+                + "Please define an implementation class for UserCode2Text by yourself");
         return new DefaultUserCode2TextResolver();
     }
 
-
-
-    /* ************************** 缓存清理相关 bean below *********************************** */
-
     /**
-     * redis 缓存失效监听器: 只删除本机的 ，不再触发事件发布
-     */
-    @Bean
-    public Code2TextRedisEvictListener redisCacheEvictListener(
-            ObjectProvider<Code2TextCacheManager> code2TextCacheManager) {
-        LOGGER.info("code2text: redis缓存失效监听器 init...");
-        return new Code2TextRedisEvictListener(code2TextCacheManager.getIfAvailable());
-    }
-
-    /**
-     * spring 缓存失效监听器: 删除本地和redis,  发布redis监听事件， 其他节点监听 到后删除本地缓存
+     * 创建 Spring 缓存失效事件监听器。
+     *
+     * <p>监听器始终清理当前节点缓存；当 Redis 广播发布器存在时，再将失效消息
+     * 发送给其他节点。</p>
+     *
+     * @param cacheManager      缓存管理器
+     * @param publisherProvider 可选的跨节点失效消息发布器
+     * @return Spring 缓存失效事件监听器
      */
     @Bean
     @ConditionalOnMissingBean
     public Code2TextSpringEvictListener code2TextEvictSpringListener(
-            ObjectProvider<Code2TextCacheManager> cacheManager,
-            RedisCacheEvictPublisher redisCacheEvictPublisher) {
-        LOGGER.info("code2text: 本地缓存失效监听器 init...");
-        return new Code2TextSpringEvictListener(cacheManager.getIfAvailable(), redisCacheEvictPublisher);
-    }
-
-
-    @Bean
-    public RedisMessageListenerContainer redisMessageListenerContainer(
-            ObjectProvider<RedisConnectionFactory> factoryProvider,
-            Code2TextRedisEvictListener listener) {
-
-        RedisMessageListenerContainer c =
-                new RedisMessageListenerContainer();
-        c.setConnectionFactory(factoryProvider.getObject());
-        c.addMessageListener(listener, new ChannelTopic(CHANNEL));
-        return c;
+            Code2TextCacheManager cacheManager,
+            ObjectProvider<Code2TextCacheInvalidationPublisher> publisherProvider) {
+        LOGGER.info("code2text: Spring cache eviction listener init...");
+        List<Code2TextCacheInvalidationPublisher> publishers =
+                publisherProvider.orderedStream().toList();
+        return new Code2TextSpringEvictListener(cacheManager, publishers);
     }
 
     /**
-     * redis 缓存清理发布者:  监听 spring的 Code2TextCacheEvictEvent  事件
-     */
-    @Bean
-    public RedisCacheEvictPublisher redisCacheEvictPublisher(
-            StringRedisTemplate redisTemplate) {
-        LOGGER.info("code2text: redis缓存清理发布者 init...");
-        return new RedisCacheEvictPublisher(redisTemplate);
-    }
-
-    /**
-     * 缓存清理助手: 封装了 spring 的Code2TextCacheEvictEvent事件发布
-     * 提供静态方法 ，方便使用
+     * 创建缓存清理助手，向 Spring 容器发布统一的缓存失效事件。
+     *
+     * @param applicationEventPublisher Spring 事件发布器
+     * @return 缓存清理助手
      */
     @Bean
     @ConditionalOnMissingBean
-    public Code2TextCacheHelper code2TextCacheHelper(ApplicationEventPublisher applicationEventPublisher) {
-        LOGGER.info("code2text: 缓存清理助手(提供静态清理方法(发布事件)) init...");
-        Code2TextCacheHelper code2TextCacheHelper = new Code2TextCacheHelper();
-        code2TextCacheHelper.setPublisher(applicationEventPublisher);
-        return code2TextCacheHelper;
+    public Code2TextCacheHelper code2TextCacheHelper(
+            ApplicationEventPublisher applicationEventPublisher) {
+        LOGGER.info("code2text: cache eviction helper init...");
+        Code2TextCacheHelper.setPublisher(applicationEventPublisher);
+        return new Code2TextCacheHelper();
     }
 
     /**
-     * 缓存预加载执行器
+     * 创建缓存预加载执行器。
+     *
+     * @param cacheManager 缓存管理器
+     * @return 缓存预加载执行器
      */
     @Bean
     @ConditionalOnMissingBean
     public Code2TextPreloadRunner code2TextPreloadRunner(Code2TextCacheManager cacheManager) {
-        LOGGER.info("code2text: 缓存预加载执行器 init...");
+        LOGGER.info("code2text: cache preload runner init...");
         return new Code2TextPreloadRunner(cacheManager);
     }
-
-
 }

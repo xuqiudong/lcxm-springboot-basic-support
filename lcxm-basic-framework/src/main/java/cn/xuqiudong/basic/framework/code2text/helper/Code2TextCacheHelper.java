@@ -1,7 +1,6 @@
 package cn.xuqiudong.basic.framework.code2text.helper;
 
 import cn.xuqiudong.basic.framework.code2text.cache.event.Code2TextCacheEvictEvent;
-import cn.xuqiudong.basic.framework.code2text.cache.event.Code2TextRedisEvictListener;
 import cn.xuqiudong.basic.framework.code2text.cache.event.Code2TextSpringEvictListener;
 import cn.xuqiudong.basic.framework.code2text.type.Code2TextType;
 import org.slf4j.Logger;
@@ -10,42 +9,57 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.util.Assert;
 
 /**
- * 描述:
- * 清除缓存，通过发布spring事件触发
- * 1. spring监听事件： 删除本地和redis
- * 2. 发布redis监听事件， 其他节点监听 到后删除本地缓存
+ * Code2Text 缓存失效工具。
+ *
+ * <p>通过 Spring 事件清理当前节点缓存；当配置了跨节点发布器时，再由事件监听器
+ * 广播缓存失效消息。</p>
  *
  * @author Vic.xu
- * @see
- * @since 2026-01-15 19:05
+ * @since 2026-01-15
  */
 public class Code2TextCacheHelper {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(Code2TextCacheHelper.class);
 
-    private static ApplicationEventPublisher publisher;
+    /**
+     * Spring 事件发布器，由自动配置初始化。
+     */
+    private static volatile ApplicationEventPublisher publisher;
 
-    public static void setPublisher(ApplicationEventPublisher p) {
-        publisher = p;
+    /**
+     * 设置 Spring 事件发布器。
+     *
+     * @param eventPublisher Spring 事件发布器
+     */
+    public static void setPublisher(ApplicationEventPublisher eventPublisher) {
+        publisher = eventPublisher;
     }
 
+    /**
+     * 清理指定类型和编码的缓存。
+     *
+     * @param typeClass Code2Text 类型
+     * @param code      需要失效的编码
+     */
     public static void evict(Class<? extends Code2TextType> typeClass, String code) {
         publish(typeClass, code);
     }
 
     /**
-     * 清除所有
+     * 清理指定类型的全部缓存。
+     *
+     * @param typeClass Code2Text 类型
      */
     public static void evictAll(Class<? extends Code2TextType> typeClass) {
         publish(typeClass, null);
     }
 
     /**
-     * 清除缓存
+     * 发布统一的缓存失效事件。
      *
-     * @param code 为null 表示清除所有
+     * @param typeClass Code2Text 类型
+     * @param code      需要失效的编码，{@code null} 表示清理整个缓存区域
      * @see Code2TextSpringEvictListener
-     * @see Code2TextRedisEvictListener
      */
     private static void publish(Class<? extends Code2TextType> typeClass, String code) {
         Assert.isTrue(Code2TextType.class.isAssignableFrom(typeClass),

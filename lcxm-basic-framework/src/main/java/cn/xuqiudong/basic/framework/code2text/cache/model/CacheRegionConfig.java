@@ -28,19 +28,9 @@ public class CacheRegionConfig {
     private int maxSize = 2000;
 
     /**
-     * 是否预加载
-     */
-    private boolean preload;
-
-    /**
      * 是否缓存 text -> code
      */
     private boolean text2CodeCacheable = true;
 
 
-    /**
-     * 是否启用 Redis
-     * 默认启用： 但是会判断容器是否提供StringRedisTemplate
-     */
-    private boolean redisEnabled = true;
 }

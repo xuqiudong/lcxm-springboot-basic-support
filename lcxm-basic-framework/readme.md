@@ -93,6 +93,7 @@ cn.xuqiudong.basic.framework
 | [docs/README.md](docs/README.md) | framework 模块文档索引。 |
 | [docs/design.md](docs/design.md) | framework 设计边界、自动配置和主要流程。 |
 | [docs/code2text.md](docs/code2text.md) | Code2Text 设计和使用说明。 |
+| [docs/code2text-cache-redesign.md](docs/code2text-cache-redesign.md) | Code2Text 缓存模式、配置与待办。 |
 | [docs/license.md](docs/license.md) | 轻量运行时授权校验说明。 |
 
 ## 注意点

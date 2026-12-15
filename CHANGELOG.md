@@ -5,6 +5,14 @@
 格式参考 Keep a Changelog。自 `4.0.0` 起，版本号遵循 Semantic Versioning 2.0.0；
 Spring Boot 和 JDK 兼容信息单独记录，不编码在 Maven artifact version 中。
 
+## [Unreleased]
+
+### Changed
+
+- `lcxm-basic-framework`: 调整 Code2Text 缓存配置。
+  - 默认使用 Caffeine；配置 `cache.mode=REDIS` 时启用 Caffeine 和 Redis 二级缓存。
+  - Redis 缓存失效广播改为按缓存模式装配。
+
 ## [4.0.1] - 2026-12-10
 
 > 状态：已发布至 Maven Central

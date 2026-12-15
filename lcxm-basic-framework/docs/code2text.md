@@ -1,5 +1,7 @@
 # Code2Text 框架说明
 
+> 缓存模式、配置和兼容说明见 [Code2Text 缓存设计](code2text-cache-redesign.md)。
+
 ## 一、项目背景
 
 在业务系统中，接口返回数据时经常需要将：
@@ -211,7 +213,7 @@ Resolver 可实现 `Code2TextPreloadable` 接口：
 - 通过 CachedResolverProxy 进入缓存体系
 - 返回最终文本结果
 
-后续可扩展支持反向解析（text → code）。
+同时支持通过 `getCode` 执行 text → code 的反向解析，是否缓存由当前缓存配置决定。
 
 ---
 
